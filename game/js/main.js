@@ -32,7 +32,7 @@ const G = {
   message: "", messageT: 0, floorBannerT: 0, objective: "",
   upgradeChoices: [], hoverCard: -1, nextFloorName: "", loseReason: "",
   particles: new ParticleField(), clickPath: [], held: new Set(), queuedDir: null,
-  portalCooldown: 0, slowT: 0, timeBonus: 0, announced: "",
+  portalCooldown: 0, slowT: 0, timeBonus: 0, announced: "", danger: 0,
 };
 
 function say(text) {
@@ -368,6 +368,13 @@ function update(dt) {
     onBlinkWarn: () => say("⚠ The Hedge Ambusher is blinking — move off the red ring!"),
     onBlink: (w) => G.particles.burst(w.px, w.py, 22, "#ff8fa3", 2.2, 0.8, 3.2),
   });
+  // proximity dread: the screen edges blush as a wraith closes in,
+  // so a dead end you are about to be cornered in can be felt coming
+  let nearest = Infinity;
+  for (const wraith of G.wraiths) {
+    nearest = Math.min(nearest, Math.hypot(wraith.px - G.keeper.px, wraith.py - G.keeper.py));
+  }
+  G.danger = clamp((3.2 - nearest) / 3.2, 0, 1);
   for (const wraith of G.wraiths) {
     const d = Math.hypot(wraith.px - G.keeper.px, wraith.py - G.keeper.py);
     if (d < 0.52) {

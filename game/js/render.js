@@ -476,6 +476,14 @@ export function drawWorld(ctx, G, now) {
   drawKeeper(ctx, G, project, now);
   G.particles.draw(ctx, (x, y) => project(x, y), CELL);
   drawFog(ctx, G, cam, project);
+  if (G.danger > 0.04) {
+    const pulse = G.danger * (0.55 + Math.sin(now * 9) * 0.2);
+    const dread = ctx.createRadialGradient(VIEW.w / 2, VIEW.h / 2, VIEW.h * 0.34, VIEW.w / 2, VIEW.h / 2, VIEW.h * 0.82);
+    dread.addColorStop(0, "rgba(190,30,60,0)");
+    dread.addColorStop(1, `rgba(190,30,60,${(pulse * 0.5).toFixed(3)})`);
+    ctx.fillStyle = dread;
+    ctx.fillRect(VIEW.x, VIEW.y, VIEW.w, VIEW.h);
+  }
   // redraw keeper lantern sparkle above fog edge
   if (G.keeper.compass) {
     const door = G.floor.door;
